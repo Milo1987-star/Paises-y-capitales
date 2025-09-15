@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ciudades y Capitales - Juego</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: linear-gradient(180deg,#0f172a 0%, #071032 100%); }
+    .flag-emoji { font-size: 5rem; line-height:1; }
+    .btn-focus:focus { outline: 3px solid #fde047; outline-offset: 3px; }
+    .fade { transition: opacity .25s ease, transform .18s ease; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-white">
+<main id="app" class="w-full max-w-4xl mx-auto bg-gradient-to-b from-sky-900 via-indigo-900 to-violet-800 rounded-2xl shadow-2xl p-6 md:p-10">
+
+<header class="mb-4 text-center">
+  <h1 class="text-3xl md:text-4xl font-extrabold">🌍 Aprende Ciudades & Capitales</h1>
+  <p class="mt-2 text-lg md:text-xl text-sky-200">Elige 5 años (básico) o 10 años (avanzado)</p>
+</header>
+
+<section class="mb-6">
+  <div class="rounded-lg p-4 bg-yellow-50 text-yellow-900 font-semibold shadow-inner">
+    Instrucción para adulto: Supervisa el tiempo y anima al niño a contestar sin ayuda.
+  </div>
+</section>
+
+<section id="selector" class="mb-6 text-center">
+  <div class="flex flex-col md:flex-row gap-4 justify-center items-center">
+    <button id="mode-5" class="w-48 btn-focus rounded-xl py-4 px-6 text-xl font-bold bg-yellow-400 text-slate-900 shadow-lg">5 años — Básico</button>
+    <button id="mode-10" class="w-48 btn-focus rounded-xl py-4 px-6 text-xl font-bold bg-cyan-400 text-slate-900 shadow-lg">10 años — Avanzado</button>
+  </div>
+  <div class="mt-4 flex items-center justify-center gap-4">
+    <label class="flex items-center gap-2 text-sm text-sky-100">
+      <input id="sound-toggle" type="checkbox" checked class="w-4 h-4" /> Sonido
+    </label>
+  </div>
+</section>
+
+<section id="game" class="hidden fade">
+  <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-4">
+    <div class="flex items-center gap-4">
+      <div class="bg-white/10 p-3 rounded-xl text-center min-w-[120px]">
+        <div class="text-sm text-sky-200">Ronda</div>
+        <div id="round-display" class="text-2xl font-extrabold">--</div>
+      </div>
+      <div class="bg-white/10 p-3 rounded-xl text-center min-w-[140px]">
+        <div class="text-sm text-sky-200">Aciertos</div>
+        <div id="correct-display" class="text-2xl font-extrabold">0</div>
+      </div>
+      <div class="bg-white/10 p-3 rounded-xl text-center min-w-[140px]">
+        <div class="text-sm text-sky-200">Fallos</div>
+        <div id="wrong-display" class="text-2xl font-extrabold">0</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div id="timer-box" class="bg-white/10 p-3 rounded-xl text-center min-w-[120px]">
+        <div class="text-sm text-sky-200">Tiempo</div>
+        <div id="timer-display" class="text-2xl font-extrabold">--</div>
+      </div>
+      <button id="exit-btn" class="rounded-xl py-2 px-4 bg-red-600 hover:bg-red-500 font-semibold">Salir</button>
+    </div>
+  </div>
+
+  <div id="card" class="bg-white/10 rounded-2xl p-6 md:p-10 flex flex-col items-center gap-6">
+    <div id="question-text" class="text-xl font-bold text-center"></div>
+    <div class="flex flex-col items-center">
+      <div id="flag" class="flag-emoji">🏳️</div>
+      <div id="country-name" class="mt-4 text-3xl font-extrabold">País</div>
+      <div id="country-continent" class="mt-2 text-sm text-sky-200"></div>
+      <div id="capital-name" class="mt-2 text-2xl font-extrabold hidden">Capital</div>
+    </div>
+    <div id="answers" class="w-full space-y-4"></div>
+    <div id="hint" class="mt-2 text-yellow-300 font-semibold"></div>
+  </div>
+</section>
+
+<section id="results" class="hidden mt-6 text-center fade">
+  <div class="bg-white/10 p-8 rounded-2xl">
+    <h2 class="text-3xl font-extrabold">¡Resultados!</h2>
+    <p id="results-summary" class="mt-3 text-lg text-sky-200"></p>
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="p-4 rounded-lg bg-white/5">
+        <div class="text-sm text-sky-200">Aciertos</div>
+        <div id="res-correct" class="text-2xl font-extrabold">0</div>
+      </div>
+      <div class="p-4 rounded-lg bg-white/5">
+        <div class="text-sm text-sky-200">Fallos</div>
+        <div id="res-wrong" class="text-2xl font-extrabold">0</div>
+      </div>
+      <div class="p-4 rounded-lg bg-white/5">
+        <div class="text-sm text-sky-200">Puntos</div>
+        <div id="res-score" class="text-2xl font-extrabold">0</div>
+      </div>
+      <div class="p-4 rounded-lg bg-white/5">
+        <div class="text-sm text-sky-200">Récord</div>
+        <div id="res-record" class="text-2xl font-extrabold">0</div>
+      </div>
+    </div>
+    <div class="mt-6 flex flex-col md:flex-row gap-4 justify-center">
+      <button id="play-again" class="py-3 px-6 rounded-xl bg-green-500 font-bold">Jugar de nuevo</button>
+      <button id="change-mode" class="py-3 px-6 rounded-xl bg-blue-500 font-bold">Cambiar modo</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// =================== Banco de países ===================
+const BANK = [
+  { country:"Colombia", capital:"Bogotá", flag:"🇨🇴", continent:"América" },
+  { country:"Argentina", capital:"Buenos Aires", flag:"🇦🇷", continent:"América" },
+  { country:"México", capital:"Ciudad de México", flag:"🇲🇽", continent:"América" },
+  { country:"Canadá", capital:"Ottawa", flag:"🇨🇦", continent:"América" },
+  { country:"Brasil", capital:"Brasilia", flag:"🇧🇷", continent:"América" },
+  { country:"Perú", capital:"Lima", flag:"🇵🇪", continent:"América" },
+  { country:"Chile", capital:"Santiago", flag:"🇨🇱", continent:"América" },
+  { country:"España", capital:"Madrid", flag:"🇪🇸", continent:"Europa" },
+  { country:"Francia", capital:"París", flag:"🇫🇷", continent:"Europa" },
+  { country:"Reino Unido", capital:"Londres", flag:"🇬🇧", continent:"Europa" },
+  { country:"Egipto", capital:"El Cairo", flag:"🇪🇬", continent:"África" },
+  { country:"Sudáfrica", capital:"Pretoria", flag:"🇿🇦", continent:"África" },
+  { country:"Nigeria", capital:"Abuya", flag:"🇳🇬", continent:"África" },
+  { country:"Japón", capital:"Tokio", flag:"🇯🇵", continent:"Asia" },
+  { country:"India", capital:"Nueva Delhi", flag:"🇮🇳", continent:"Asia" },
+  { country:"China", capital:"Beijing", flag:"🇨🇳", continent:"Asia" },
+  { country:"Indonesia", capital:"Yakarta", flag:"🇮🇩", continent:"Asia" },
+  { country:"Australia", capital:"Canberra", flag:"🇦🇺", continent:"Oceanía" },
+  { country:"Nueva Zelanda", capital:"Wellington", flag:"🇳🇿", continent:"Oceanía" },
+  { country:"Turquía", capital:"Ankara", flag:"🇹🇷", continent:"Asia/Europa" },
+  { country:"Grecia", capital:"Atenas", flag:"🇬🇷", continent:"Europa" },
+  { country:"Tailandia", capital:"Bangkok", flag:"🇹🇭", continent:"Asia" },
+  { country:"Filipinas", capital:"Manila", flag:"🇵🇭", continent:"Asia" },
+  { country:"Arabia Saudita", capital:"Riad", flag:"🇸🇦", continent:"Asia" },
+  { country:"Vietnam", capital:"Hanói", flag:"🇻🇳", continent:"Asia" },
+  { country:"Portugal", capital:"Lisboa", flag:"🇵🇹", continent:"Europa" },
+  { country:"Noruega", capital:"Oslo", flag:"🇳🇴", continent:"Europa" },
+  { country:"Costa Rica", capital:"San José", flag:"🇨🇷", continent:"América" },
+  { country:"Jamaica", capital:"Kingston", flag:"🇯🇲", continent:"América" },
+];
+
+// =================== Estado del juego ===================
+let settings = { mode:null, rounds:0, currentRound:0, order:[], score:0, correct:0, wrong:0, sound:true, timer:null, timeLeft:0 };
+
+const roundDisplay=document.getElementById('round-display'),
+      correctDisplay=document.getElementById('correct-display'),
+      wrongDisplay=document.getElementById('wrong-display'),
+      timerDisplay=document.getElementById('timer-display'),
+      flagEl=document.getElementById('flag'),
+      countryNameEl=document.getElementById('country-name'),
+      countryContinentEl=document.getElementById('country-continent'),
+      capitalNameEl=document.getElementById('capital-name'),
+      answersEl=document.getElementById('answers'),
+      hintEl=document.getElementById('hint');
+
+// =================== Sonidos ===================
+const audioCtx=(window.AudioContext)?new AudioContext():null;
+function playTone(freq,dur,type){
+  if(!settings.sound||!audioCtx)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type;o.frequency.value=freq;o.connect(g);g.connect(audioCtx.destination);
+  g.gain.value=0.0001;
+  const now=audioCtx.currentTime;
+  g.gain.exponentialRampToValueAtTime(0.08,now+0.01);
+  o.start(now);
+  g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
+  o.stop(now+dur+0.02);
+}
+function soundCorrect(){playTone(660,0.2,'sine');}
+function soundWrong(){playTone(160,0.25,'square');}
+
+// =================== Utilidades ===================
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+
+// =================== Controles ===================
+document.getElementById('mode-5').onclick=()=>startMode("5");
+document.getElementById('mode-10').onclick=()=>startMode("10");
+document.getElementById('sound-toggle').onchange=(e)=>settings.sound=e.target.checked;
+document.getElementById('exit-btn').onclick=resetToMenu;
+document.getElementById('play-again').onclick=()=>startMode(settings.mode);
+document.getElementById('change-mode').onclick=resetToMenu;
+
+function startMode(m){
+  settings.mode=m;settings.currentRound=0;settings.score=0;settings.correct=0;settings.wrong=0;
+  settings.rounds=(m==="5"?10:15);
+  const idxs=Array.from(BANK.keys());shuffle(idxs);
+  settings.order=idxs.slice(0,settings.rounds);
+  document.getElementById('selector').classList.add('hidden');
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  nextRound();
+}
+
+function resetToMenu(){
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('selector').classList.remove('hidden');
+  clearTimer();
+}
+
+function updateDisplays(){
+  roundDisplay.textContent=`${settings.currentRound+1}/${settings.rounds}`;
+  correctDisplay.textContent=settings.correct;
+  wrongDisplay.textContent=settings.wrong;
+}
+
+function nextRound(){
+  if(settings.currentRound>=settings.rounds){endGame();return;}
+  renderQuestion(BANK[settings.order[settings.currentRound]]);
+}
+
+function renderQuestion(item){
+  hintEl.textContent="";
+  flagEl.textContent="";countryNameEl.textContent="";
+  capitalNameEl.textContent="";countryContinentEl.textContent="";
+  answersEl.innerHTML="";
+  updateDisplays();
+
+  const askCapital=Math.random()<0.5; // alternar tipo de pregunta
+  if(settings.mode==="5"){ // opción múltiple
+    if(askCapital){
+      document.getElementById('question-text').textContent="¿Cuál es la capital de este país?";
+      flagEl.textContent=item.flag;countryNameEl.textContent=item.country;
+      countryContinentEl.textContent="Pista: "+item.continent;
+      const opts=[item.capital];
+      while(opts.length<3){const c=BANK[Math.floor(Math.random()*BANK.length)].capital;if(!opts.includes(c))opts.push(c);}
+      shuffle(opts);
+      opts.forEach(c=>{
+        const b=document.createElement('button');
+        b.className="w-full py-3 rounded-xl bg-white text-slate-900 font-bold";
+        b.textContent=c;
+        b.onclick=()=>{if(c===item.capital){settings.correct++;settings.score+=10;soundCorrect();b.classList.add("bg-green-500","text-white");}else{settings.wrong++;soundWrong();b.classList.add("bg-red-500","text-white");}setTimeout(()=>{settings.currentRound++;nextRound();},800);};
+        answersEl.appendChild(b);
+      });
+    } else {
+      document.getElementById('question-text').textContent="¿De qué país es esta capital?";
+      capitalNameEl.classList.remove('hidden');capitalNameEl.textContent=item.capital;
+      countryContinentEl.textContent="Pista: "+item.continent;
+      const opts=[item.country];
+      while(opts.length<3){const c=BANK[Math.floor(Math.random()*BANK.length)].country;if(!opts.includes(c))opts.push(c);}
+      shuffle(opts);
+      opts.forEach(c=>{
+        const b=document.createElement('button');
+        b.className="w-full py-3 rounded-xl bg-white text-slate-900 font-bold";
+        b.textContent=c;
+        b.onclick=()=>{if(c===item.country){settings.correct++;settings.score+=10;soundCorrect();b.classList.add("bg-green-500","text-white");}else{settings.wrong++;soundWrong();b.classList.add("bg-red-500","text-white");}setTimeout(()=>{settings.currentRound++;nextRound();},800);};
+        answersEl.appendChild(b);
+      });
+    }
+  } else { // modo 10 años (input)
+    if(askCapital){
+      document.getElementById('question-text').textContent="Escribe la capital de este país";
+      flagEl.textContent=item.flag;countryNameEl.textContent=item.country;
+    } else {
+      document.getElementById('question-text').textContent="¿De qué país es esta capital?";
+      capitalNameEl.classList.remove('hidden');capitalNameEl.textContent=item.capital;
+    }
+    const input=document.createElement('input');
+    input.type="text";input.className="w-full py-3 px-4 rounded text-slate-900";answersEl.appendChild(input);
+    const btn=document.createElement('button');
+    btn.textContent="Enviar";btn.className="w-full py-3 bg-emerald-400 text-slate-900 rounded font-bold mt-3";answersEl.appendChild(btn);
+    let hintShown=false;
+    startTimer(15,(t)=>{
+      timerDisplay.textContent=t+"s";
+      if(t===10&&!hintShown){
+        hintShown=true;
+        hintEl.textContent="Pista: empieza con '"+(askCapital?item.capital[0]:item.country[0])+"'";
+      }
+      if(t<=0){
+        settings.wrong++;soundWrong();
+        settings.currentRound++;nextRound();
+      }
+    });
+    btn.onclick=()=>{clearTimer();const val=input.value.trim().toLowerCase();const ans=(askCapital?item.capital:item.country).toLowerCase();if(val===ans){settings.correct++;settings.score+=15;soundCorrect();}else{settings.wrong++;soundWrong();}settings.currentRound++;nextRound();};
+  }
+}
+
+function startTimer(sec,onTick){
+  clearTimer();settings.timeLeft=sec;
+  settings.timer=setInterval(()=>{settings.timeLeft--;onTick(settings.timeLeft);if(settings.timeLeft<=0)clearTimer();},1000);
+  onTick(settings.timeLeft);
+}
+function clearTimer(){if(settings.timer)clearInterval(settings.timer);settings.timer=null;}
+
+function endGame(){
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('results').classList.remove('hidden');
+  document.getElementById('res-correct').textContent=settings.correct;
+  document.getElementById('res-wrong').textContent=settings.wrong;
+  document.getElementById('res-score').textContent=settings.score;
+  const recKey="record-"+settings.mode;
+  const old=localStorage.getItem(recKey)||0;
+  const record=Math.max(old,settings.score);
+  localStorage.setItem(recKey,record);
+  document.getElementById('res-record').textContent=record;
+  document.getElementById('results-summary').textContent=`Modo ${settings.mode} años finalizado.`;
+}
+</script>
+</body>
+</html>
